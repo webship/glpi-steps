@@ -439,7 +439,7 @@ async function openTab(world, name) {
     const tabs = await page.getByRole('tab').filter({ visible: true }).allInnerTexts().catch(() => []);
     throw failure(page, `The page has no tab "${name}".`, {
       found: `the tabs ${listed(tabs)}`,
-      hint: 'open a record first (When I open the computer "…"), and name a tab as it shows, without its count.',
+      hint: 'open a record first (When I open the record of the computer "…"), and name a tab as it shows, without its count.',
     });
   }
   await clickLocator(page, tab.first(), `the tab "${name}"`, { world });
@@ -517,7 +517,7 @@ async function listRow(world, text) {
   const rows = await eventually(world, () => listRows(world), (all) => all.some((r) => r.values.some((v) => cellIs(v, wanted))), {
     message: `The list shows no row "${text}".`,
     found: (all) => (all && all.length ? `the rows ${listed(all.map((r) => r.text))}` : 'no row'),
-    hint: 'search the list first when it has more than one page: When I search the list for "…"',
+    hint: 'search the list first when it has more than one page: When I look up "…" in the list',
   });
   const index = rows.findIndex((r) => r.values.some((v) => cellIs(v, wanted)));
   return { row: rows[index], locator: resultsTable(page).locator('tbody tr').nth(index) };

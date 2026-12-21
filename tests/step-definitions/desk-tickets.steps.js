@@ -33,7 +33,7 @@ async function openAnswerForm(world, kind) {
   } catch (e) {
     if (!isTimeout(e)) throw e;
     throw failure(page, `The page offers no way to add a ${kind}: it has no "Answer" button.`, {
-      hint: 'open a ticket that is not closed first: When I open the ticket "…"',
+      hint: 'open a ticket that is not closed first: When I open the record of the ticket "…"',
     });
   }
   const spec = ANSWERS[kind];
@@ -60,7 +60,7 @@ async function openAnswerForm(world, kind) {
   } catch (e) {
     if (!isTimeout(e)) throw e;
     throw failure(page, `The form to add a ${kind} did not open.`, {
-      hint: 'the profile of the account may not add it; open the ticket as its technician: When I open the ticket "…"',
+      hint: 'the profile of the account may not add it; open the ticket as its technician: When I open the record of the ticket "…"',
     });
   }
   return form;
@@ -119,7 +119,7 @@ Then(/^the timeline should( not)* show the (followup|task|solution) "([^"]*)"$/,
     const shown = (await timelineItems(page, kind).allInnerTexts().catch(() => [])).map((t) => h.clean(t).replace(/^.*?(Just now|Now|ago) by [^ ]+ [^ ]+ /, ''));
     throw failure(page, notCase ? `The timeline shows the ${kind} "${text}".` : `The timeline shows no ${kind} "${text}".`, {
       found: shown.length ? `the ${kind}s ${h.listed(shown)}` : `no ${kind}`,
-      hint: notCase ? 'a private follow-up is hidden from a requester only.' : 'open the ticket first: When I open the ticket "…"',
+      hint: notCase ? 'a private follow-up is hidden from a requester only.' : 'open the ticket first: When I open the record of the ticket "…"',
     });
   }
 });
@@ -139,7 +139,7 @@ Then(/^the ticket status should( not)* be "([^"]*)"$/, async function (notCase, 
   await eventually(this, () => h.recordHeading(this), (heading) => starts(heading) === !notCase, {
     message: notCase ? `The ticket status is "${status}".` : `The ticket status is not "${status}".`,
     found: (heading) => `the heading "${heading}"`,
-    hint: 'open the ticket first (When I open the ticket "…"); the heading starts with the status.',
+    hint: 'open the ticket first (When I open the record of the ticket "…"); the heading starts with the status.',
   });
 });
 
@@ -162,7 +162,7 @@ When(/^(?:I |we )*(approve|refuse) the solution(?: with "([^"]*)")?$/, async fun
   } catch (e) {
     if (!isTimeout(e)) throw e;
     throw failure(page, 'The ticket asks for no approval of its solution.', {
-      hint: 'a ticket asks its requester once it is solved; open it as the requester: When I open the ticket "…"',
+      hint: 'a ticket asks its requester once it is solved; open it as the requester: When I open the record of the ticket "…"',
     });
   }
   if (action === 'refuse') {
@@ -190,7 +190,7 @@ When(/^(?:I |we )*link the computer "([^"]*)" to the ticket$/, async function (n
     await region.waitFor({ state: 'visible', timeout: waitBudget(this, 'lookup') });
   } catch (e) {
     if (!isTimeout(e)) throw e;
-    throw failure(page, 'The page shows no "Items" part of a ticket.', { hint: 'open a ticket first: When I open the ticket "…"' });
+    throw failure(page, 'The page shows no "Items" part of a ticket.', { hint: 'open a ticket first: When I open the record of the ticket "…"' });
   }
   const lists = region.locator('select.select2-hidden-accessible');
   const kindSelect = lists.nth(1);

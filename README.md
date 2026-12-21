@@ -141,7 +141,7 @@ This repository's own [`cucumber.js`](cucumber.js) is a whole example.
 Feature: The ticket of the requester
   Scenario: The ticket is assigned and linked to the laptop
     Given I am logged in as the "technician" user
-    When I open the ticket "The laptop does not start"
+    When I open the record of the ticket "The laptop does not start"
     Then the ticket status should be "Processing (assigned)"
     And the ticket should list the item "LAPTOP-0042"
 ```
@@ -177,27 +177,27 @@ when it fails.
 | Step | What it does |
 | --- | --- |
 | `When I open the "Tickets" page` | Opens a page by its name: Home, Help desk home, Service catalog, Tickets, New ticket, Computers, New computer, Users, Groups, New group, Profiles, Ticket categories, Knowledge base, New article, FAQ, My settings. A list opens with its default search. When the site asks to confirm the identity of the account, the step gives the account's password |
-| `Then the main menu should offer "Administration"` / `should not offer` | The main menu, which depends on the profile |
+| `Then the navigation should offer "Administration"` / `should not offer` | The main menu, which depends on the profile |
 | `Then I should be refused access to the page` / `should not be refused` | The site's refusal ("Access denied") |
 
 ### Forms and records
 
 | Step | What it does |
 | --- | --- |
-| `When I set the "Category" field to "Hardware"` | A field by its label, or a question of a help desk form: a drop-down list typed into and its option chosen, a list of people, a rich-text editor typed into, a text box |
-| `When I set the fields:` and a table `\| label \| value \|` | The same, field after field |
-| `Then the "Assigned to" field should show "Technician Tom"` / `should not show` | The value of a field |
+| `When I put "Hardware" in the "Category" field` | A field by its label, or a question of a help desk form: a drop-down list typed into and its option chosen, a list of people, a rich-text editor typed into, a text box |
+| `When I enter in the form:` and a table `\| label \| value \|` | The same, field after field |
+| `Then the "Assigned to" field should read "Technician Tom"` / `should not read` | The value of a field |
 | `When I press "Add" in the form` | A button of the form (or of the open answer form), and the page that follows |
-| `Then I should see the message "Item successfully added"` | The message after a save or a delete |
+| `Then the page should show the message "Item successfully added"` | The message after a save or a delete |
 | `Then the page should show the record "LAPTOP-0042"` / `should not show` | The heading of the record page |
-| `When I open the "Users" tab` | A tab of the record page |
+| `When I open the "Users" tab of the record` | A tab of the record page |
 | `Then the "Users" tab should list "Technician Tom"` / `should not list` | What a tab lists: the members of a group, the groups of a user, the tickets of a computer, the ongoing tickets of a requester |
 
 ### Tickets
 
 | Step | What it does |
 | --- | --- |
-| `When I open the ticket "The laptop does not start"` | The list of tickets searched for the title, then the ticket |
+| `When I open the record of the ticket "The laptop does not start"` | The list of tickets searched for the title, then the ticket |
 | `When I add the followup "…"` / `the private followup "…"` / `the task "…"` / `the solution "…"` | The answer forms of the ticket's timeline |
 | `Then the timeline should show the followup "…"` / `the task` / `the solution` / `should not show` | The items of the timeline the account may see |
 | `Then the ticket status should be "Solved"` | The status in the heading of the ticket |
@@ -209,13 +209,13 @@ when it fails.
 
 | Step | What it does |
 | --- | --- |
-| `When I search the list for "0042"` | The list searched for a text in every column it shows |
+| `When I look up "0042" in the list` | The list searched for a text in every column it shows |
 | `Then the list should show the row "LAPTOP-0042"` / `should not show` | A row with a cell that is the text |
 | `Then the list should show a row with:` and a table `\| header \| value \|` | A row whose cells hold the values, by the column headers |
-| `Then the list should show 2 rows` / `Then the list should be empty` | The rows on the page |
+| `Then the list should show 2 rows` / `Then the list should show no rows` | The rows on the page |
 | `When I open the row "DESKTOP-0007"` | The link of the row |
-| `When I open the computer "LAPTOP-0042"` / `the user "technician"` / `the group "Service Desk"` | The list searched for the name, then the record |
-| `When I delete the ticket "…" for good` / `the computer "…"` / `the group "…"` / `When I delete the computer for good` | The trash first where the record has one, then "Delete permanently", confirmed |
+| `When I open the record of the computer "LAPTOP-0042"` / `the user "technician"` / `the group "Service Desk"` | The list searched for the name, then the record |
+| `When I delete the record of the ticket "…" for good` / `the computer "…"` / `the group "…"` / `When I delete the computer for good` | The trash first where the record has one, then "Delete permanently", confirmed |
 
 ### Knowledge base and help desk
 

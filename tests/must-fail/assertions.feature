@@ -60,13 +60,13 @@ Feature: Assertions that must fail
   Scenario: A requester has no administration in the menu
     Fails with: The main menu does not offer "Administration".
     Given I am logged in as the "requester" user
-    Then the main menu should offer "Administration"
+    Then the navigation should offer "Administration"
 
   Scenario: The administrator has administration in the menu
     Fails with: The main menu offers "Administration".
     Given I am logged in as the "administrator" user
     When I open the "Home" page
-    Then the main menu should not offer "Administration"
+    Then the navigation should not offer "Administration"
 
   Scenario: A page that does not exist
     Fails with: There is no page "Invoices" to open.
@@ -77,19 +77,19 @@ Feature: Assertions that must fail
     Fails with: There is no field "Colour" on the form.
     Given I am logged in as the "technician" user
     When I open the "New ticket" page
-    And I set the "Colour" field to "Blue"
+    And I put "Blue" in the "Colour" field
 
   Scenario: An option the list does not offer
     Fails with: "Category" offered no option "Furniture".
     Given I am logged in as the "technician" user
     When I open the "New ticket" page
-    And I set the "Category" field to "Furniture"
+    And I put "Furniture" in the "Category" field
 
   Scenario: A field does not show another value
     Fails with: The "Category" field does not show "Software".
     Given I am logged in as the "technician" user
-    When I open the ticket "The laptop does not start"
-    Then the "Category" field should show "Software"
+    When I open the record of the ticket "The laptop does not start"
+    Then the "Category" field should read "Software"
 
   Scenario: A button the form does not have
     Fails with: The form has no button "Publish".
@@ -101,48 +101,48 @@ Feature: Assertions that must fail
     Fails with: The site showed no message "Item successfully added".
     Given I am logged in as the "technician" user
     When I open the "Computers" page
-    Then I should see the message "Item successfully added"
+    Then the page should show the message "Item successfully added"
 
   Scenario: A record page shows its own record
     Fails with: The page does not show the record "DESKTOP-0007".
     Given I am logged in as the "technician" user
-    When I open the computer "LAPTOP-0042"
+    When I open the record of the computer "LAPTOP-0042"
     Then the page should show the record "DESKTOP-0007"
 
   Scenario: A tab the record does not have
     Fails with: The page has no tab "Invoices".
     Given I am logged in as the "technician" user
-    When I open the computer "LAPTOP-0042"
-    And I open the "Invoices" tab
+    When I open the record of the computer "LAPTOP-0042"
+    And I open the "Invoices" tab of the record
 
   Scenario: An open ticket is not solved
     Fails with: The ticket status is not "Solved".
     Given I am logged in as the "technician" user
-    When I open the ticket "The laptop does not start"
+    When I open the record of the ticket "The laptop does not start"
     Then the ticket status should be "Solved"
 
   Scenario: A follow-up nobody wrote
     Fails with: The timeline shows no followup "Nobody wrote this."
     Given I am logged in as the "technician" user
-    When I open the ticket "The laptop does not start"
+    When I open the record of the ticket "The laptop does not start"
     Then the timeline should show the followup "Nobody wrote this."
 
   Scenario: A computer the ticket does not list
     Fails with: The ticket does not list the item "DESKTOP-0007".
     Given I am logged in as the "technician" user
-    When I open the ticket "The laptop does not start"
+    When I open the record of the ticket "The laptop does not start"
     Then the ticket should list the item "DESKTOP-0007"
 
   Scenario: A computer that does not exist cannot be linked
     Fails with: "Computer" offered no option "NOPE-0000".
     Given I am logged in as the "technician" user
-    When I open the ticket "The laptop does not start"
+    When I open the record of the ticket "The laptop does not start"
     And I link the computer "NOPE-0000" to the ticket
 
   Scenario: An open ticket asks for no approval
     Fails with: The ticket asks for no approval of its solution.
     Given I am logged in as the "requester" user
-    When I open the ticket "The laptop does not start"
+    When I open the record of the ticket "The laptop does not start"
     And I approve the solution
 
   Scenario: A list does not hold a row it does not show
@@ -168,12 +168,12 @@ Feature: Assertions that must fail
   Scenario: A record that does not exist cannot be opened
     Fails with: The list shows no row "NOPE-0000".
     Given I am logged in as the "technician" user
-    When I open the computer "NOPE-0000"
+    When I open the record of the computer "NOPE-0000"
 
   Scenario: A tab does not list what it does not hold
     Fails with: The "Users" tab does not list "Requester Rita".
     Given I am logged in as the "administrator" user
-    When I open the group "Service Desk"
+    When I open the record of the group "Service Desk"
     Then the "Users" tab should list "Requester Rita"
 
   Scenario: An article that does not exist

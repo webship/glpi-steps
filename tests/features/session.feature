@@ -26,15 +26,15 @@ Feature: Logging in and out, and what each profile gets
     Given I am logged in as the "requester" user
     Then I should be on the simplified interface
     And my profile should be "Self-Service"
-    And the main menu should offer "FAQ"
-    And the main menu should offer "Tickets"
-    And the main menu should not offer "Administration"
+    And the navigation should offer "FAQ"
+    And the navigation should offer "Tickets"
+    And the navigation should not offer "Administration"
 
   Scenario: The administrator gets the whole main menu
     Given I am logged in as the "administrator" user
     When I open the "Home" page
-    Then the main menu should offer "Administration"
-    And the main menu should offer "Assets"
+    Then the navigation should offer "Administration"
+    And the navigation should offer "Assets"
     And my profile should be "Super-Admin"
 
   @js-off

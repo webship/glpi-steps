@@ -66,12 +66,6 @@ fi
 # Node.js 24, the line of the Webship Workspace (the site itself needs none: the
 # release carries its built assets).
 ddev config --project-type=php --docroot=public --project-name="$PROJECT_NAME" --php-version="$PHP_VERSION" --nodejs-version=24 --webserver-type=nginx-fpm --database=mariadb:10.11
-# Every address goes to public/index.php, the application's one entry point (its
-# pages under /front/*.php are routes, not files): DDEV's web server config,
-# taken over (no "#ddev-generated" line) and changed in two places.
-sed -i -e '/^#ddev-generated/d' \
-  -e 's|try_files $uri $uri/ /index.php?$query_string;|try_files $uri /index.php$is_args$args;|' \
-  -e 's|location ~ \\.php$ {|location ~ ^/index\\.php$ {|' .ddev/nginx_full/nginx-site.conf
 mkdir -p .ddev/php
 cat > .ddev/php/glpi.ini <<'INI'
 ; The settings the application's own checks ask for.
@@ -90,11 +84,23 @@ services:
     mem_limit: ${MEMORY_LIMIT}
 YAML
 fi
-if [ -n "${START_LOCK:-}" ]; then
-  flock -x "$START_LOCK" ddev start -y < /dev/null
-else
-  ddev start -y < /dev/null
-fi
+start() {
+  if [ -n "${START_LOCK:-}" ]; then
+    flock -x "$START_LOCK" ddev "$@" < /dev/null
+  else
+    ddev "$@" < /dev/null
+  fi
+}
+start start -y
+# Every address goes to public/index.php, the application's one entry point (its
+# pages under /front/*.php are routes, not files): DDEV's web server config,
+# which the first start writes, taken over (no "#ddev-generated" line) and
+# changed in two places, then the project started again with it.
+sed -i -e '/^#ddev-generated/d' \
+  -e 's|try_files $uri $uri/ /index.php?$query_string;|try_files $uri /index.php$is_args$args;|' \
+  -e 's|location ~ \\.php$ {|location ~ ^/index\\.php$ {|' .ddev/nginx_full/nginx-site.conf
+grep -qF 'location ~ ^/index\.php$ {' .ddev/nginx_full/nginx-site.conf
+start restart
 SITE_URL="$(ddev describe -j | python3 -c "import json,sys; print(json.load(sys.stdin)['raw']['primary_url'])")"
 
 # The installer: the tables and the data every new site starts with (profiles,

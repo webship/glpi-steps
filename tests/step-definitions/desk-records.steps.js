@@ -15,13 +15,13 @@ const LISTS = { ticket: 'Tickets', computer: 'Computers', user: 'Users', group: 
  * Search the list the page shows for a text (the filter "Items seen
  * contains", the first one of the list), and wait for the rows that answer.
  *
- * Example #1: When I search the list for "LAPTOP"
- * Example #2: When we search the list for "0042"
- * Example #3: And I search the list for "Service Desk"
- * Example #4: When I search the list for "The laptop does not start"
- * Example #5: And I search the list for "technician"
+ * Example #1: When I look up "LAPTOP" in the list
+ * Example #2: When we look up "0042" in the list
+ * Example #3: And I look up "Service Desk" in the list
+ * Example #4: When I look up "The laptop does not start" in the list
+ * Example #5: And I look up "technician" in the list
  */
-When(/^(?:I |we )*search the list for "([^"]*)"$/, async function (text) {
+When(/^(?:I |we )*look up "([^"]*)" in the list$/, async function (text) {
   await h.searchList(this, text);
 });
 
@@ -41,7 +41,7 @@ Then(/^the list should( not)* show the row "([^"]*)"$/, async function (notCase,
   await eventually(this, () => h.listRows(this), (rows) => has(rows) === !notCase, {
     message: notCase ? `The list shows the row "${text}".` : `The list shows no row "${text}".`,
     found: (rows) => (rows && rows.length ? `the rows ${h.listed(rows.map((r) => r.text))}` : 'no row'),
-    hint: notCase ? 'search the list for it to be sure: When I search the list for "…"' : 'search the list first when it has more than one page: When I search the list for "…"',
+    hint: notCase ? 'search the list for it to be sure: When I look up "…" in the list' : 'search the list first when it has more than one page: When I look up "…" in the list',
   });
 });
 
@@ -83,16 +83,16 @@ Then(/^the list should show a row with:$/, async function (table) {
  *
  * Example #1: Then the list should show 2 rows
  * Example #2: Then the list should show 1 row
- * Example #3: And the list should be empty
- * Example #4: Then the list should be empty
+ * Example #3: And the list should show no rows
+ * Example #4: Then the list should show no rows
  * Example #5: And the list should show 3 rows
  */
-Then(/^the list should (?:show (\d+) rows?|be empty)$/, async function (count) {
-  const wanted = count === undefined ? 0 : Number(count);
+Then(/^the list should show (\d+|no) rows?$/, async function (count) {
+  const wanted = count === 'no' ? 0 : Number(count);
   await eventually(this, () => h.listRows(this), (rows) => Array.isArray(rows) && rows.length === wanted, {
     message: wanted ? `The list does not show ${wanted} row${wanted === 1 ? '' : 's'}.` : 'The list is not empty.',
     found: (rows) => (rows && rows.length ? `${rows.length} row(s): ${h.listed(rows.map((r) => r.text))}` : 'no row'),
-    hint: 'search the list first (When I search the list for "…"); a list shows 15 rows a page.',
+    hint: 'search the list first (When I look up "…" in the list); a list shows 15 rows a page.',
   });
 });
 
@@ -115,13 +115,13 @@ When(/^(?:I |we )*open the row "([^"]*)"$/, async function (name) {
  * A ticket by its title, a computer or a group by its name, a user by its
  * login.
  *
- * Example #1: When I open the ticket "The laptop does not start"
- * Example #2: When I open the computer "LAPTOP-0042"
- * Example #3: And we open the group "Service Desk"
- * Example #4: When I open the user "technician"
- * Example #5: Given I open the ticket "Webship test printer"
+ * Example #1: When I open the record of the ticket "The laptop does not start"
+ * Example #2: When I open the record of the computer "LAPTOP-0042"
+ * Example #3: And we open the record of the group "Service Desk"
+ * Example #4: When I open the record of the user "technician"
+ * Example #5: Given I open the record of the ticket "Webship test printer"
  */
-When(/^(?:I |we )*open the (ticket|computer|user|group) "([^"]*)"$/, async function (kind, name) {
+When(/^(?:I |we )*open the record of the (ticket|computer|user|group) "([^"]*)"$/, async function (kind, name) {
   await h.openRecord(this, LISTS[kind], name);
 });
 
@@ -158,13 +158,13 @@ Then(/^the "([^"]*)" tab should( not)* list "([^"]*)"$/, async function (tab, no
  * trash, then "Delete permanently" and its confirmation. For the end of a
  * scenario that made it.
  *
- * Example #1: When I delete the ticket "Webship test printer" for good
- * Example #2: And we delete the computer "Webship test PC" for good
- * Example #3: Then I delete the group "Webship test group" for good
+ * Example #1: When I delete the record of the ticket "Webship test printer" for good
+ * Example #2: And we delete the record of the computer "Webship test PC" for good
+ * Example #3: Then I delete the record of the group "Webship test group" for good
  * Example #4: When I delete the ticket for good
  * Example #5: And I delete the computer for good
  */
-When(/^(?:I |we )*delete the (ticket|computer|group)(?: "([^"]*)")? for good$/, async function (kind, name) {
+When(/^(?:I |we )*delete the (?:record of the )?(ticket|computer|group)(?: "([^"]*)")? for good$/, async function (kind, name) {
   if (name) await h.openRecord(this, LISTS[kind], name);
   await h.purgeRecord(this);
 });

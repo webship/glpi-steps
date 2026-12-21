@@ -23,9 +23,9 @@ const h = require('./desk-helpers');
  * Example #2: Given we are logged in as the "technician" user
  * Example #3: Given I am logged in as the "requester" user
  * Example #4: And I am logged in as the "technician" user
- * Example #5: Given I am logged in as "administrator"
+ * Example #5: Given I am logged in as the "administrator" user
  */
-Given(/^(?:I am |we are )*logged in as(?: the)* "([^"]*)"(?: user)*$/, async function (handle) {
+Given(/^(?:I am |we are )*logged in as the "([^"]*)" user$/, async function (handle) {
   await h.logInAs(this, handle);
 });
 
@@ -234,13 +234,13 @@ When(/^(?:I |we )*open the "([^"]*)" page$/, async function (name) {
  * the header of the simplified one), by its name: the menu shows only what
  * the profile allows.
  *
- * Example #1: Then the main menu should offer "Administration"
- * Example #2: Then the main menu should not offer "Administration"
- * Example #3: And the main menu should offer "Assets"
- * Example #4: And the main menu should offer "FAQ"
- * Example #5: Then the main menu should not offer "Setup"
+ * Example #1: Then the navigation should offer "Administration"
+ * Example #2: Then the navigation should not offer "Administration"
+ * Example #3: And the navigation should offer "Assets"
+ * Example #4: And the navigation should offer "FAQ"
+ * Example #5: Then the navigation should not offer "Setup"
  */
-Then(/^the main menu should( not)* offer "([^"]*)"$/, async function (notCase, name) {
+Then(/^the navigation should( not)* offer "([^"]*)"$/, async function (notCase, name) {
   const page = this.page;
   const nav = page.getByRole('navigation', { name: 'Main navigation' }).filter({ visible: true }).first();
   try {
