@@ -66,6 +66,62 @@ fi
 # Node.js 24, the line of the Webship Workspace (the site itself needs none: the
 # release carries its built assets).
 ddev config --project-type=php --docroot=public --project-name="$PROJECT_NAME" --php-version="$PHP_VERSION" --nodejs-version=24 --webserver-type=nginx-fpm --database=mariadb:10.11
+# DDEV's web server config, taken over and written whole (the same on every DDEV version).
+mkdir -p .ddev/nginx_full
+cat > .ddev/nginx_full/nginx-site.conf <<'NGINX'
+# The web server config of the GLPI site, taken over from DDEV (no generated-file line, so DDEV keeps it as it is).
+# Every address goes to public/index.php, the application's one entry point: its pages under /front/*.php are routes,
+# not files.
+server {
+    listen 80 default_server;
+    listen 443 ssl default_server;
+    root /var/www/html/public;
+    ssl_certificate /etc/ssl/certs/master.crt;
+    ssl_certificate_key /etc/ssl/certs/master.key;
+    include /etc/nginx/monitoring.conf;
+    index index.php /ddev-webserver-403-error;
+    sendfile off;
+    error_log /dev/stdout info;
+    access_log /var/log/nginx/access.log;
+
+    location / {
+        absolute_redirect off;
+        try_files $uri /index.php$is_args$args;
+    }
+
+    location = /favicon.ico {
+        access_log off;
+        log_not_found off;
+    }
+
+    location ~ ^/index\.php$ {
+        try_files $uri =404;
+        fastcgi_split_path_info ^(.+\.php)(/.+)$;
+        fastcgi_pass unix:/run/php/php-fpm.sock;
+        fastcgi_buffers 16 16k;
+        fastcgi_buffer_size 32k;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param SCRIPT_NAME $fastcgi_script_name;
+        fastcgi_index index.php;
+        include fastcgi_params;
+        fastcgi_intercept_errors off;
+        fastcgi_read_timeout 10m;
+        fastcgi_param SERVER_NAME $host;
+        fastcgi_param HTTPS $fcgi_https;
+    }
+
+    location ~* /\.(?!well-known\/) {
+        deny all;
+    }
+
+    location ~* (?:\.(?:bak|conf|dist|fla|in[ci]|log|psd|sh|sql|sw[op])|~)$ {
+        deny all;
+    }
+
+    include /etc/nginx/common.d/*.conf;
+    include /mnt/ddev_config/nginx/*.conf;
+}
+NGINX
 mkdir -p .ddev/php
 cat > .ddev/php/glpi.ini <<'INI'
 ; The settings the application's own checks ask for.
@@ -92,15 +148,6 @@ start() {
   fi
 }
 start start -y
-# Every address goes to public/index.php, the application's one entry point (its
-# pages under /front/*.php are routes, not files): DDEV's web server config,
-# which the first start writes, taken over (no "#ddev-generated" line) and
-# changed in two places, then the project started again with it.
-sed -i -e '/^#ddev-generated/d' \
-  -e 's|try_files $uri $uri/ /index.php?$query_string;|try_files $uri /index.php$is_args$args;|' \
-  -e 's|location ~ \\.php$ {|location ~ ^/index\\.php$ {|' .ddev/nginx_full/nginx-site.conf
-grep -qF 'location ~ ^/index\.php$ {' .ddev/nginx_full/nginx-site.conf
-start restart
 SITE_URL="$(ddev describe -j | python3 -c "import json,sys; print(json.load(sys.stdin)['raw']['primary_url'])")"
 
 # The installer: the tables and the data every new site starts with (profiles,
